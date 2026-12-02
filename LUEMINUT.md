@@ -28,7 +28,7 @@ Tarvitset Arduino-yhteensopivan kortin, jonka ADC tukee koodin käyttämää 10 
 
 Releohjaukset ovat aktiivisia matalalla tasolla. Analogiatulot on tarkoitettu jännitejakajien kautta tehtävään mittaukseen. Koodin muuntokertoimet ovat A0:lle `186,8 / 6,8` ja A1:lle sekä A2:lle `33,8 / 6,8`.
 
-1. Asenna Arduino IDE:hen [autowp-mcp2515-kirjasto](https://github.com/autowp/arduino-mcp2515).
+1. Asenna Arduino IDE:hen [arduino-mcp2515-83-333-kirjasto](https://github.com/jaakka/arduino-mcp2515-83-333).
 2. Avaa [CanbusSeatHeaterController.ino](CanbusSeatHeaterController.ino), valitse kortti ja portti ja lataa ohjelma kortille.
 3. Avaa sarjamonitori nopeudella 115200 baud. `CAN ready` kertoo onnistuneesta CAN-alustuksesta. `CAN initialization failed` kertoo alustuksen epäonnistumisesta, jolloin ohjelma pysähtyy.
 

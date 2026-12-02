@@ -28,7 +28,7 @@ Use an Arduino-compatible board with a 10-bit ADC reading and a 1.1 V internal r
 
 The relay outputs are active-low. The analog inputs measure voltage through voltage dividers. The sketch uses a scaling factor of `186.8 / 6.8` for A0 and `33.8 / 6.8` for A1 and A2.
 
-1. Install the [autowp-mcp2515 library](https://github.com/autowp/arduino-mcp2515) in the Arduino IDE.
+1. Install the [arduino-mcp2515-83-333 library](https://github.com/jaakka/arduino-mcp2515-83-333) in the Arduino IDE.
 2. Open [CanbusSeatHeaterController.ino](CanbusSeatHeaterController.ino), select the board and port, and upload the sketch.
 3. Open the Serial Monitor at 115200 baud. The controller prints `CAN ready` after successful initialization. If initialization fails, it prints `CAN initialization failed` and halts.
 
