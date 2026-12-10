@@ -8,25 +8,31 @@ This Arduino sketch controls the driver and passenger seat heaters over CAN. Eac
 
 - High heat takes priority if both heat levels are requested for the same seat.
 - Relay outputs start off. The controller switches off both seat heaters one second after the last valid control message.
-- The controller sends a status message every 100 ms with relay output states, fault flags, supply voltage, and the voltage measured downstream of each heating element.
-- The controller reports under- and overvoltage and flags low measured voltage on an active heater circuit. Voltage faults are reported in the status message. Automatic shutdown is triggered by the control message timeout.
+- The controller sends the relay output states every 100 ms.
 
 ## Hardware and setup
 
-Use an Arduino-compatible board with a 10-bit ADC reading and a 1.1 V internal reference, plus an SPI-connected MCP2515 CAN module with an 8 MHz crystal. The CAN bus bitrate is 83.3 kbit/s.
+Use an Arduino-compatible board and an SPI-connected MCP2515 CAN module with an 8 MHz crystal. The CAN bus bitrate is 83.3 kbit/s.
 
 | Pin | Function |
 | --- | --- |
-| D4 | Driver seat low heat relay control |
-| D5 | Driver seat high heat relay control |
-| D6 | Passenger seat low heat relay control |
-| D7 | Passenger seat high heat relay control |
+| D6 | Driver seat low heat relay control |
+| D7 | Driver seat high heat relay control |
+| D8 | Passenger seat low heat relay control |
+| D9 | Passenger seat high heat relay control |
 | D10 | MCP2515 SPI chip select (CS) |
-| A0 | Supply voltage measurement |
-| A1 | Voltage measurement downstream of the driver seat heating element |
-| A2 | Voltage measurement downstream of the passenger seat heating element |
+| D11 | MCP2515 SPI MOSI (SI) |
+| D12 | MCP2515 SPI MISO (SO) |
+| D13 | MCP2515 SPI clock (SCK) |
 
-The relay outputs are active-low. The analog inputs measure voltage through voltage dividers. The sketch uses a scaling factor of `186.8 / 6.8` for A0 and `33.8 / 6.8` for A1 and A2.
+On the classic Arduino Nano, use a 6-pin connector on D6–D11 and a 2-pin connector on adjacent ICSP pins 1 and 3. Identify pin 1 before fitting the connector. [Arduino Nano pinout](https://docs.arduino.cc/resources/pinouts/A000005-full-pinout.pdf)
+
+- **Nano 6-pin connector, from D6 to D11.** D6 → IN1, D7 → IN2, D8 → IN3, D9 → IN4, D10 → MCP2515 CS, D11 → MCP2515 SI.
+- **Nano 2-pin ICSP connector.** Pin 1 (D12) → MCP2515 SO, pin 3 (D13) → MCP2515 SCK.
+- **Power.** Distribute regulated 5 V and common GND separately to the Nano, the 5 V relay board and the 5 V CAN module. Connect the Nano supply to its 5V pin.
+- **CAN module.** Leave INT unconnected. Connect screw terminal H to CAN_H and L to CAN_L.
+
+The relay outputs are active-low. To check the wiring with a separate test sketch, disconnect the heater loads and their 12 V feed. Activate D6–D9 one at a time and verify that IN1–IN4 respond in order.
 
 1. Install the [arduino-mcp2515-83-333 library](https://github.com/jaakka/arduino-mcp2515-83-333) in the Arduino IDE.
 2. Open [CanbusSeatHeaterController.ino](CanbusSeatHeaterController.ino), select the board and port, and upload the sketch.
@@ -47,23 +53,4 @@ The message must contain at least one data byte. Bits 7–4 of the first byte se
 
 ### Status message `0x124`
 
-| Byte | Contents |
-| --- | --- |
-| 0 | Relay output states in the same bit order as the control message. A value of 1 indicates an active output. |
-| 1 | Fault flags |
-| 2 | Supply voltage in 0.1 V increments |
-| 3 | Voltage downstream of the driver seat heating element in 1 mV increments |
-| 4 | Voltage downstream of the passenger seat heating element in 1 mV increments |
-
-The maximum reportable values are 25.5 V for the supply and 255 mV for each seat measurement.
-
-| Fault bit | Set when |
-| --- | --- |
-| 7 | Driver seat low heat is active and the measured seat voltage is below 15 mV |
-| 6 | Driver seat high heat is active and the measured seat voltage is below 15 mV |
-| 5 | Passenger seat high heat is active and the measured seat voltage is below 15 mV |
-| 4 | Passenger seat low heat is active and the measured seat voltage is below 15 mV |
-| 3 | The one-second control message timeout has elapsed |
-| 2 | Supply voltage is below 10.5 V |
-| 1 | Supply voltage is above 15.5 V |
-| 0 | Unused |
+The message contains one data byte (DLC 1). Bits 7–4 follow the same layout as the control message. A set bit indicates an active Arduino relay output. Bits 3–0 are zero. The reported state is read from the Arduino output pins.
